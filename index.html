@@ -171,11 +171,16 @@ code{font-size:.92em;color:var(--hi)}
 
 <section class="band alt" id="conferencia"><div class="in">
 <h2>Como os números foram conferidos</h2>
-<div class="two"><div><h3>Testes com zero divergência</h3><ul>
-<li>As 16.400 jornadas, refeitas por um segundo caminho e comparadas uma a uma.</li><li>Etapa 3 aprovada contra proposta gerada.</li><li>Etapa 6 aprovada contra conta gerada.</li>
-<li>Propostas e contas por safra, refeitas a partir da tabela Proposta.</li>
-<li>Status da proposta contra a regra de 30 dias corridos desde a etapa 1.</li>
-<li>Saldo da carteira antes e depois dos joins.</li><li>Provisão de 11/2026 calculada por dois métodos.</li></ul></div>
+<p>Cada teste compara o resultado com outra fonte ou com outro jeito de calcular. Nenhum encontrou divergência.</p>
+<div class="two"><div><h3>O que foi testado</h3>
+<div class="scroll"><table class="l w"><tr><th>O que foi comparado</th><th>Por que isso prova</th></tr>
+<tr><td>Jornadas refeitas por um segundo caminho</td><td>Duas lógicas diferentes chegaram às mesmas 16.400, uma a uma.</td></tr>
+<tr><td>Etapa 3 aprovada e proposta gerada</td><td>Só crédito aprovado gera proposta. São 5.382 dos dois lados.</td></tr>
+<tr><td>Etapa 6 aprovada e conta gerada</td><td>A conta nasce na assinatura. São 4.096 dos dois lados.</td></tr>
+<tr><td>Propostas e contas por safra</td><td>Partindo da tabela Proposta, os 47 meses deram igual.</td></tr>
+<tr><td>Status da proposta e prazo de 30 dias</td><td>Só está pendente quem ainda está no prazo. Os 23 casos são de 11/2026.</td></tr>
+<tr><td>Saldo antes e depois dos joins</td><td>Uma ligação errada duplicaria linhas e aumentaria o saldo. Ele não mudou.</td></tr>
+<tr><td>Provisão por dois métodos</td><td>A faixa de atraso foi buscada de duas formas, e o valor bateu ao centavo.</td></tr></table></div></div>
 <div><h3>Decisões e limites</h3><ul>
 <li>Tratar avanço após reprovação como inconsistência é uma interpretação. Só pela ordem seriam 19 casos, mas 10 jornadas divergiriam da tabela Proposta.</li>
 <li>As exclusões retiraram 31 propostas e 27 contas, por isso os totais são menores que os da tabela Proposta.</li>
