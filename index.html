@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Funil de Cartões</title>
+<meta name="description" content="Dashboard em português com os resultados de um teste de MIS de crédito sobre dados fictícios. Mostra o funil de concessão de cartões, sequências de etapas inconsistentes, unificação e consolidação de jornadas e a performance mensal por safra. Fundo azul-escuro, barras e linhas em azul-claro e rosa, com tabela completa por mês.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap">
+<style>
+/* VOICE trabalho: relatório para uma equipe de crédito
+   IDEA prancha de atlas: faixas empilhadas sobre um mesmo eixo de tempo
+   PICTURE o funil completo no topo; três faixas mensais na questão 4
+   COLOUR azul profundo, azul-claro para o que avança, rosa para o que merece atenção
+   TYPE Hanken Grotesk 300 grande + Hanken Grotesk
+   LAYOUT achado e funil na primeira tela; depois uma seção por questão */
+:root{color-scheme:dark;--bg:#0a2540;--up:#0f2f50;--line:#2a4a6c;--ink:#fff;--soft:#b9cde0;--sky:#3f9fe0;--hi:#8fd3ff;--pink:#f0507f;--mute:#35567a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(30px,4vw,60px) max(5vw,16px);border-top:1px solid var(--line)}
+.alt{background:var(--up)}
+.in{max-width:1180px;margin:auto}
+h1{font-weight:300;font-size:clamp(32px,4.4vw,52px);line-height:1.06;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-weight:300;font-size:clamp(26px,3vw,36px);line-height:1.1;letter-spacing:-.015em;margin:0 0 10px;text-wrap:balance}
+h3{font-size:17px;font-weight:600;margin:0 0 10px}
+p{margin:0 0 14px;max-width:70ch}
+.soft{color:var(--soft)}
+.small{font-size:14px;color:var(--soft)}
+.q{display:block;font-weight:600;color:var(--hi);margin-bottom:6px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+nav div{max-width:1180px;margin:auto;display:flex;gap:22px;overflow-x:auto}
+nav a{flex:none;color:var(--soft);text-decoration:none;padding:13px 0;font-weight:600;font-size:15px}
+nav a:hover{color:var(--ink)}
+a:focus-visible,summary:focus-visible,.fig:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
+.top{padding:clamp(24px,3vw,42px) max(5vw,16px)}
+.bar{display:grid;grid-template-columns:12.5em minmax(0,1fr) 4.4em 4.6em;gap:14px;align-items:center;padding:5px 0}
+.bar i{display:block;height:26px;background:var(--sky);border-radius:0 4px 4px 0}
+.bar .hit i{background:var(--pink)}
+.bar b,.bar em{text-align:right;font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar em{color:var(--soft)}
+.head{color:var(--soft);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px;margin:22px 0}
+.kpis b{display:block;font-weight:300;font-size:clamp(28px,3vw,38px);line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.kpis span{color:var(--soft);font-size:14px;display:block;margin-top:4px}
+.k2{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 48px}
+.case{display:grid;grid-template-columns:6.6em 3.2em minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.seq{display:flex;flex-wrap:wrap;gap:3px}
+.seq s{text-decoration:none;width:20px;height:22px;display:grid;place-items:center;border-radius:4px;background:var(--mute);font-size:13px;font-weight:600}
+.seq .n{box-shadow:inset 0 0 0 2px var(--hi)}
+.seq .x{background:var(--pink);color:#14060b}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--soft);margin:0 0 14px}
+.key u{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px}
+.jor{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 18px}
+.jor div{background:var(--mute);border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.3}
+.jor div.x{background:var(--pink);color:#14060b}
+.st{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 14px;align-items:center;padding:6px 0}
+.st>div{display:flex;gap:2px;height:24px}
+.st>div i{border-radius:2px}
+.st small{grid-column:2;color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--soft);font-weight:600}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+.l th,.l td{text-align:left}
+tr.t td{font-weight:700}
+.fig{position:relative;height:520px;margin-top:8px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:14px "Hanken Grotesk",system-ui,sans-serif;fill:var(--soft)}
+.tip{position:absolute;top:0;pointer-events:none;background:#fff;color:#0a2540;border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.45;white-space:nowrap}
+.tip[hidden]{display:none}
+summary{cursor:pointer;font-weight:600;padding:12px 0}
+ul{margin:0;padding-left:20px}
+li{margin-bottom:8px;max-width:68ch}
+code{font-size:.92em;color:var(--hi)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4em 4.2em;gap:2px 10px}.bar>div{grid-column:1/-1;grid-row:2}.bar i{height:16px}.head>div{display:none}.st{grid-template-columns:minmax(0,1fr)}.st small{grid-column:1}.fig{height:480px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+<h1>Uma em cada quatro jornadas iniciadas termina em conta de cartão</h1>
+<p class="soft">Teste MIS Crédito. Dados fictícios, jornadas iniciadas de 01/2023 a 11/2026, data-base 30/11/2026. Considera as 16.400 jornadas válidas.</p>
+<div id="funil"></div>
+<div class="kpis">
+<div><b>35,62%</b><span>aprovação de crédito, sobre as jornadas analisadas</span></div>
+<div><b>76,11%</b><span>das propostas viraram conta</span></div>
+<div><b>24,98%</b><span>das jornadas iniciadas viraram conta</span></div>
+<div><b>9.729</b><span>reprovações de crédito, a maior perda do funil</span></div>
+</div>
+</div></header>
+<nav aria-label="Questões"><div><a href="#q1">Inconsistências</a><a href="#q2">Unificação</a><a href="#q3">Consolidação</a><a href="#q4">Funil mensal</a><a href="#conferencia">Conferência</a></div></nav>
+
+<section class="band alt" id="q1"><div class="in">
+<span class="q">Questão 1: identificação de inconsistências</span>
+<h2>25 combinações de documento e parceiro têm sequência impossível</h2>
+<p>São 19 quebras na ordem das etapas e 6 avanços depois de uma reprovação de crédito. Nesses 6 casos a ordem 3 → 4 parece correta, mas a etapa 3 foi reprovada.</p>
+<div class="key"><span><u style="box-shadow:inset 0 0 0 2px var(--hi)"></u>Início de jornada</span><span><u style="background:var(--pink)"></u>Etapa fora da regra</span><span>P: código do parceiro</span></div>
+<div class="two"><div><h3>Quebra de ordem (19)</h3><div id="ordem"></div></div>
+<div><h3>Avanço sem aprovação (6)</h3><div id="status"></div>
+<h3 style="margin-top:28px">O que aconteceu com esses casos</h3>
+<p>Os eventos parecem vir de jornadas simultâneas misturadas. Sem um ID de tentativa, não dá para separá-las com segurança, então 50 jornadas (266 eventos) saíram das próximas questões.</p>
+<p>A exceção é a primeira jornada do SIM-003357 no parceiro 37. Ela terminou na etapa 7 antes de o conflito começar e foi mantida.</p></div></div>
+</div></section>
+
+<section class="band" id="q2"><div class="in">
+<span class="q">Questão 2: unificação das jornadas</span>
+<h2>64.301 eventos foram agrupados em 16.400 jornadas</h2>
+<div class="kpis"><div><b>64.567</b><span>eventos na tabela original</span></div><div><b>266</b><span>eventos de jornadas excluídas</span></div><div><b>64.301</b><span>eventos mantidos, uma linha para cada</span></div><div><b>16.400</b><span>jornadas, cada uma com uma única etapa 1</span></div></div>
+<div class="two"><div><h3>Como nasce o IdJornada</h3>
+<p>Cada etapa 1 abre uma nova jornada. O número é a contagem de inícios daquele documento naquele parceiro, em ordem de data, e as etapas seguintes herdam esse número.</p>
+<p>O IdJornada recomeça em 1 para cada cliente e parceiro. A chave completa é <code>NrDocumento</code> + <code>IdParceiro</code> + <code>IdJornada</code>.</p></div>
+<div><h3>Exemplo: SIM-000001 no parceiro 24</h3>
+<span class="small">IdJornada 1, iniciada em 03/01/2023</span><div class="jor" id="j1"></div>
+<span class="small">IdJornada 2, iniciada em 11/01/2023</span><div class="jor" id="j2"></div></div></div>
+</div></section>
+
+<section class="band alt" id="q3"><div class="in">
+<span class="q">Questão 3: consolidação das jornadas</span>
+<h2>Uma linha por jornada mostra até onde cada cliente chegou</h2>
+<div class="key"><span><u style="background:var(--sky)"></u>TRUE: aprovada</span><span><u style="background:var(--pink)"></u>FALSE: reprovada</span><span><u style="background:var(--mute)"></u>NULL: em espera ou sem registro</span></div>
+<div id="flags"></div>
+<p class="small" style="margin-top:12px">Cada barra soma 16.400 jornadas. Só a etapa 3 tem FALSE, porque é a única com decisão de crédito.</p>
+<h3 style="margin-top:26px">Primeiras linhas da tabela</h3>
+<div class="scroll"><table class="l" id="cons"></table></div>
+</div></section>
+
+<section class="band" id="q4"><div class="in">
+<span class="q">Questão 4: concessão e funil de aprovação</span>
+<h2>Os inícios são estáveis; o que oscila é a conversão</h2>
+<p>Entraram de 344 a 350 jornadas por mês. Nas safras maduras, a conversão de início para conta foi de 18,29% (12/2025) a 29,71% (08/2025). Em 12/2025 a aprovação de crédito também foi a menor, 29,32%.</p>
+<p class="small">Safra é o mês de início da jornada. O ponto rosa marca 12/2025, a menor taxa entre as safras maduras. 11/2026, em tom apagado, ainda tem 23 propostas pendentes e pode mudar. Passe o mouse ou toque para ver cada mês.</p>
+<div class="fig" id="fig" tabindex="0" role="img" aria-label="Contas geradas, aprovação de crédito e conversão de início para conta por safra. Os valores estão na tabela abaixo."><svg></svg><div class="tip" hidden></div></div>
+<details><summary>Ver a tabela das 47 safras</summary><div class="scroll"><table id="meses"></table></div>
+<p class="small" style="margin-top:10px">Célula com traço: safra sem tempo de observação ou anterior ao necessário para o indicador, já que a carteira começa em 01/2024.</p></details>
+
+<div class="two" style="margin-top:38px"><div><h3>Onde param as 1.286 propostas que não viraram conta</h3><div id="perda"></div>
+<p class="small" style="margin-top:12px">Cerca de 68% param até o endereço. É o primeiro ponto a investigar. Do total, 1.263 estão abandonadas e 23 pendentes.</p></div>
+<div><h3>Depois da conta gerada</h3>
+<div class="kpis k2"><div><b>78,94%</b><span>ativação: compra em até 30 dias da assinatura</span></div><div><b>16,56%</b><span>das contas com atraso acima de 30 dias no 6º mês (safras 07/2023 a 05/2026)</span></div><div><b>R$ 3,75 mi</b><span>saldo em 30/11/2026, com 39,03% em atraso acima de 90 dias</span></div><div><b>R$ 1,37 mi</b><span>provisão, ou 36,52% do saldo</span></div></div></div></div>
+
+<h3 style="margin-top:30px">Resultado por ramo do parceiro, safras até 10/2026</h3>
+<div class="scroll"><table id="ramo"></table></div>
+<p class="small" style="margin-top:10px">As diferenças entre ramos são descritivas e não provam causa.</p>
+</div></section>
+
+<section class="band alt" id="conferencia"><div class="in">
+<h2>Como os números foram conferidos</h2>
+<div class="two"><div><h3>Testes com zero divergência</h3><ul>
+<li>Etapa 3 aprovada contra proposta gerada.</li><li>Etapa 6 aprovada contra conta gerada.</li>
+<li>Propostas e contas por safra, refeitas a partir da tabela Proposta.</li>
+<li>Status da proposta contra a regra de 30 dias corridos desde a etapa 1.</li>
+<li>Saldo da carteira antes e depois dos joins.</li><li>Provisão de 11/2026 calculada por dois métodos.</li></ul></div>
+<div><h3>Decisões e limites</h3><ul>
+<li>Tratar avanço após reprovação como inconsistência é uma interpretação. Só pela ordem seriam 19 casos, mas 10 jornadas divergiriam da tabela Proposta.</li>
+<li>As exclusões retiraram 31 propostas e 27 contas, por isso os totais são menores que os da tabela Proposta.</li>
+<li>Safras antigas tiveram mais tempo para atrasar. A foto de 11/2026 não indica qual safra é pior.</li>
+<li>Conta sem saldo no 6º mês entra como sem atraso.</li></ul></div></div>
+<p class="small" style="margin-top:22px">Consultas em DuckDB SQL. O Claude (IA) foi usado para escrever e executar as consultas, redigir os textos e montar esta página.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const nf=n=>n.toLocaleString('pt-BR'),pc=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+const etapas=['Início','Política de crédito','Resultado da análise','Endereço','Preferências','Assinatura','Finalização'];
+// Por safra: iniciadas, analisadas, propostas, contas, ativação 30d, over 30 no 6º mês
+const D='350,330,116,82,81.71, 350,315,111,86,77.91, 348,323,107,80,67.5, 350,321,119,100,79, 350,323,112,84,83.33, 348,316,106,72,73.61, 348,325,106,88,84.09,12.5 350,333,131,101,81.19,22.77 348,317,108,77,83.12,10.39 348,316,116,94,73.4,18.09 350,327,131,98,70.41,21.43 350,325,127,96,81.25,20.83 350,324,124,90,74.44,20 350,322,120,95,83.16,15.79 350,325,104,84,71.43,20.24 350,322,105,66,77.27,19.7 350,323,111,80,82.5,17.5 346,322,107,89,68.54,12.36 350,325,119,98,75.51,12.24 350,322,114,90,83.33,14.44 350,315,110,92,83.7,15.22 348,326,130,94,89.36,15.96 350,324,109,83,74.7,21.69 348,319,111,82,86.59,9.76 350,321,123,97,80.41,15.46 350,318,111,73,72.6,20.55 350,313,99,73,78.08,5.48 350,317,122,86,83.72,22.09 350,310,112,87,79.31,10.34 350,327,112,84,82.14,19.05 344,313,105,73,72.6,19.18 350,327,124,104,82.69,18.27 348,323,115,82,74.39,19.51 350,320,109,80,72.5,20 350,310,118,83,86.75,14.46 350,324,95,64,79.69,17.19 350,331,121,98,82.65,18.37 346,314,117,95,77.89,12.63 350,319,122,95,83.16,7.37 346,321,127,95,80,21.05 346,320,122,89,78.65,16.85 348,330,118,93,79.57, 346,319,109,89,76.4, 348,329,121,95,82.11, 346,321,98,73,76.71, 350,321,103,85,76.47, 350,323,125,102,,';
+const C='000815,2,O,12312345674567 002029,15,O,112233 002200,25,O,1234152637 003105,11,O,1234512345667 003357,37,O,12345671122334567 008293,15,O,1234152367 010549,15,O,1234123567 010569,41,O,12345123456767 011252,33,O,12312345674 013019,31,O,1234123564567 013157,38,O,112233 013952,16,O,1234152637 014247,46,O,12345123674567 014391,44,O,12341523674567 014799,25,O,1234123567 014877,38,O,12312345456767 015256,25,O,1234152637 015432,8,O,1234123567 015494,1,O,1122334567 006086,46,A,1231234567 006199,18,A,1231234567 007571,18,A,1231234 010551,37,A,1231234567 013678,21,A,1231234567 014014,34,A,1231234567';
+window.__dados={D,C};
+const M=D.split(' ').map((s,i)=>{const[a,b,c,d,e,f]=s.split(',');return{k:String(i%12+1).padStart(2,'0')+'/'+(2023+Math.floor(i/12)),ini:+a,ana:+b,pro:+c,con:+d,ati:e?+e:null,ov:f?+f:null}});
+const barra=(n,v,max,base,hit)=>`<div class="bar"><span>${n}</span><div class="${hit?'hit':''}"><i style="width:${v/max*100}%"></i></div><b>${nf(v)}</b><em>${pc(v/base*100)}</em></div>`;
+$('funil').innerHTML='<div class="bar head"><span>Jornadas</span><div></div><b>Volume</b><em>do início</em></div>'+[['Iniciadas',16400],['Analisadas pelo crédito',15111],['Aprovadas, com proposta',5382],['Endereço aprovado',4511],['Preferências aprovadas',4188],['Contas geradas',4096],['Onboarding finalizado',4027]].map(([n,v])=>barra(n,v,16400,16400,n==='Contas geradas')).join('');
+$('perda').innerHTML=[['Sem registro de endereço',429],['Paradas no endereço',442],['Paradas nas preferências',323],['Paradas na assinatura',92]].map(([n,v],i)=>barra(n,v,442,1286,i<2)).join('');
+const caso=t=>{const[d,p,tp,q]=t.split(',');const ult=q.lastIndexOf('3');return`<div class="case"><span>SIM-${d}</span><span class="soft" title="Parceiro">P${p}</span><span class="seq">${[...q].map((e,i)=>{const ruim=tp==='O'?e!=='1'&&+e!==+q[i-1]+1:i===ult+1;return`<s class="${ruim?'x':e==='1'?'n':''}">${e}</s>`}).join('')}</span></div>`};
+const cs=C.split(' ');
+$('ordem').innerHTML=cs.filter(c=>c.includes(',O,')).map(caso).join('');
+$('status').innerHTML=cs.filter(c=>c.includes(',A,')).map(caso).join('');
+$('j1').innerHTML=etapas.map((e,i)=>`<div>${i+1}. ${e}</div>`).join('');
+$('j2').innerHTML=etapas.slice(0,3).map((e,i)=>`<div class="${i===2?'x':''}">${i+1}. ${e}${i===2?': reprovado':''}</div>`).join('');
+$('flags').innerHTML=[[15111,0],[15111,0],[5382,9729],[4511,0],[4188,0],[4096,0],[4027,0]].map(([t,f],i)=>{const n=16400-t-f;return`<div class="st"><span>${i+1}. ${etapas[i]}</span><div><i style="flex:${t};background:var(--sky)"></i>${f?`<i style="flex:${f};background:var(--pink)"></i>`:''}<i style="flex:${n};background:var(--mute)"></i></div><small>TRUE ${nf(t)}, FALSE ${nf(f)}, NULL ${nf(n)}</small></div>`}).join('');
+$('cons').innerHTML='<tr><th>NrDocumento</th><th>IdParceiro</th><th>IdJornada</th><th>IdProposta</th><th>Início</th>'+[1,2,3,4,5,6,7].map(n=>`<th>E${n}</th>`).join('')+'<th>Última etapa</th><th>Status</th></tr>'+['SIM-000001|24|1|19|03/01/2023|TTTTTTT|7|Aprovado','SIM-000001|24|2|NULL|11/01/2023|TTF----|3|Reprovado','SIM-000002|44|1|NULL|02/01/2023|TTF----|3|Reprovado','SIM-000003|3|1|NULL|12/01/2023|TTF----|3|Reprovado','SIM-000004|11|1|NULL|13/01/2023|TTF----|3|Reprovado'].map(r=>{const c=r.split('|');return'<tr>'+c.slice(0,5).map(x=>`<td>${x}</td>`).join('')+[...c[5]].map(x=>`<td>${{T:'TRUE',F:'FALSE','-':'NULL'}[x]}</td>`).join('')+`<td>${c[6]}</td><td>${c[7]}</td></tr>`}).join('');
+const sm=k=>M.reduce((a,m)=>a+m[k],0),lin=(k,m,c)=>`<tr class="${c||''}"><td>${k}</td><td>${nf(m.ini)}</td><td>${nf(m.ana)}</td><td>${nf(m.pro)}</td><td>${nf(m.con)}</td><td>${pc(m.pro/m.ana*100)}</td><td>${pc(m.con/m.pro*100)}</td><td>${pc(m.con/m.ini*100)}</td><td>${m.ati==null?'–':pc(m.ati)}</td><td>${m.ov==null?'–':pc(m.ov)}</td></tr>`;
+$('meses').innerHTML='<tr><th>Safra</th><th>Iniciadas</th><th>Analisadas</th><th>Propostas</th><th>Contas</th><th>Aprovação</th><th>Proposta → conta</th><th>Início → conta</th><th>Ativação 30 dias</th><th>Over 30, 6º mês</th></tr>'+M.map(m=>lin(m.k,m)).join('')+lin('Total',{ini:sm('ini'),ana:sm('ana'),pro:sm('pro'),con:sm('con'),ati:78.94,ov:16.56},'t');
+$('ramo').innerHTML='<tr><th>Ramo</th><th>Iniciadas</th><th>Propostas</th><th>Contas</th><th>Aprovação</th><th>Proposta → conta</th><th>Início → conta</th><th>Saldo acima de 90 dias</th></tr>'+[['Esportes',2763,879,658,34.8,74.86,23.81,39],['Mercado',2761,904,671,35.56,74.23,24.3,45.33],['Móveis',2716,898,684,35.88,76.17,25.18,39.18],['Eletrônicos',2693,910,684,37.02,75.16,25.4,36.62],['Saúde',2603,883,683,36.59,77.35,26.24,40.17],['Vestuário',2514,783,614,33.38,78.42,24.42,38.15],['Total',16050,5257,3994,35.55,75.97,24.88,39.78]].map(r=>`<tr class="${r[0]==='Total'?'t':''}"><td>${r[0]}</td>${r.slice(1).map((v,i)=>`<td>${i<3?nf(v):pc(v)}</td>`).join('')}</tr>`).join('');
+
+const fig=$('fig'),svg=fig.querySelector('svg'),tip=fig.querySelector('.tip');let sel=-1;
+const L=44,R=12;
+const faixas=[{t:'Contas geradas',f:m=>m.con,min:0,max:120,tk:[0,60,120],h:.42},{t:'Aprovação de crédito',f:m=>m.pro/m.ana*100,min:25,max:45,tk:[25,35,45],h:.29,p:1},{t:'Conversão de início para conta',f:m=>m.con/m.ini*100,min:15,max:35,tk:[15,25,35],h:.29,p:1}];
+const draw=()=>{
+  const W=svg.clientWidth,H=svg.clientHeight-26,n=M.length,step=(W-L-R)/n,x=i=>L+step*(i+.5);let y0=0,o='';
+  faixas.forEach((b,k)=>{
+    const h=H*b.h,top=y0+32,bot=y0+h-8,y=v=>bot-(v-b.min)/(b.max-b.min)*(bot-top);
+    o+=`<text x="0" y="${y0+15}" style="fill:#fff;font-weight:600">${b.t}</text>`;
+    b.tk.forEach(t=>o+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${y(t)+5}" text-anchor="end">${t}${b.p?'%':''}</text>`);
+    if(k===0)M.forEach((m,i)=>{const w=Math.max(2,step-2);o+=`<rect x="${x(i)-w/2}" y="${y(m.con)}" width="${w}" height="${bot-y(m.con)}" rx="${Math.min(3,w/3)}" fill="${i===n-1?'var(--mute)':i===sel?'var(--hi)':'var(--sky)'}"/>`});
+    else{
+      o+=`<polyline fill="none" stroke="var(--sky)" stroke-width="2" stroke-linejoin="round" points="${M.slice(0,n-1).map((m,i)=>x(i)+','+y(b.f(m))).join(' ')}"/><line x1="${x(n-2)}" y1="${y(b.f(M[n-2]))}" x2="${x(n-1)}" y2="${y(b.f(M[n-1]))}" stroke="var(--soft)" stroke-width="2" stroke-dasharray="3 4"/>`;
+      const z=b.f(M[35]);o+=`<circle cx="${x(35)}" cy="${y(z)}" r="5" fill="var(--pink)" stroke="var(--bg)" stroke-width="2"/>`;
+      if(sel>=0)o+=`<circle cx="${x(sel)}" cy="${y(b.f(M[sel]))}" r="5" fill="var(--hi)" stroke="var(--bg)" stroke-width="2"/>`;
+    }
+    y0+=h;
+  });
+  for(let a=0;a<4;a++)o+=`<text x="${L+step*a*12}" y="${H+18}">${2023+a}</text>`;
+  if(sel>=0)o+=`<line x1="${x(sel)}" x2="${x(sel)}" y1="28" y2="${H}" stroke="#fff" stroke-opacity=".35"/>`;
+  svg.innerHTML=o;
+  if(sel<0){tip.hidden=true;return}
+  const m=M[sel];tip.hidden=false;
+  tip.innerHTML=`<b>Safra ${m.k}${sel===n-1?' (incompleta)':''}</b><br>${m.ini} iniciadas, ${m.pro} propostas, ${m.con} contas<br>Aprovação de crédito ${pc(m.pro/m.ana*100)}<br>Início para conta ${pc(m.con/m.ini*100)}`;
+  tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x(sel)+(x(sel)>W/2?-tip.offsetWidth-12:12)))+'px';
+};
+const mira=e=>{const r=svg.getBoundingClientRect();sel=Math.max(0,Math.min(M.length-1,Math.floor((e.clientX-r.left-L)/((r.width-L-R)/M.length))));draw()};
+fig.addEventListener('pointermove',mira);fig.addEventListener('pointerdown',mira);
+fig.addEventListener('pointerleave',()=>{sel=-1;draw()});fig.addEventListener('blur',()=>{sel=-1;draw()});
+fig.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();sel=Math.max(0,Math.min(M.length-1,sel<0?0:sel+d));draw()}});
+const ro=new ResizeObserver(draw);ro.observe(svg);
+}
+</script>
+</body>
+</html>
