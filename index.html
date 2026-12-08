@@ -371,7 +371,7 @@ addEventListener('hashchange',trocar);trocar();
 const cod=$('cod'),fonte=$('fonte'),copiar=$('copiar');let lido=false;
 cod.addEventListener('toggle',async()=>{
   if(!cod.open||lido)return;
-  try{const r=await fetch(location.pathname);if(!r.ok)throw 0;fonte.textContent=await r.text();lido=true}
+  try{const r=await fetch(location.pathname+location.search,{cache:'no-cache'});if(!r.ok)throw 0;fonte.textContent=await r.text();lido=true}
   catch{fonte.textContent='Não foi possível carregar o código agora. Feche e abra este bloco para tentar de novo.'}
 });
 copiar.addEventListener('click',async()=>{
