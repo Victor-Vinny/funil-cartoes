@@ -73,6 +73,11 @@ tr.t td{font-weight:700}
 summary{cursor:pointer;font-weight:600;padding:12px 0}
 ul{margin:0;padding-left:20px}
 li{margin-bottom:8px;max-width:68ch}
+.cod{margin-top:26px;border-top:1px solid var(--line)}
+.cod pre{max-height:520px;overflow:auto;margin:0;padding:16px;background:#071a2e;border:1px solid var(--line);border-radius:8px;font:13px/1.5 ui-monospace,Consolas,monospace;tab-size:2}
+.cod button{font:600 15px "Hanken Grotesk",system-ui,sans-serif;color:var(--bg);background:var(--hi);border:0;border-radius:8px;padding:11px 18px;margin:0 0 12px;cursor:pointer}
+.cod button:hover{background:#fff}
+.cod button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 code{font-size:.92em;color:var(--hi)}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4em 4.2em;gap:2px 10px}.bar>div{grid-column:1/-1;grid-row:2}.bar i{height:16px}.head>div{display:none}.st{grid-template-columns:minmax(0,1fr)}.st small{grid-column:1}.fig{height:480px}}
@@ -157,7 +162,10 @@ code{font-size:.92em;color:var(--hi)}
 <li>As exclusões retiraram 31 propostas e 27 contas, por isso os totais são menores que os da tabela Proposta.</li>
 <li>Safras antigas tiveram mais tempo para atrasar. A foto de 11/2026 não indica qual safra é pior.</li>
 <li>Conta sem saldo no 6º mês entra como sem atraso.</li></ul></div></div>
-<p class="small" style="margin-top:22px">Consultas em DuckDB SQL. O Claude (IA) foi usado para escrever e executar as consultas, redigir os textos e montar esta página.</p>
+<details class="cod" id="cod"><summary>Ver o código deste painel</summary>
+<p class="small">HTML, CSS e JavaScript em um único arquivo, sem bibliotecas de gráfico.</p>
+<button type="button" id="copiar">Copiar código</button>
+<pre tabindex="0" aria-label="Código do painel" id="fonte">Carregando...</pre></details>
 </div></section>
 
 <script>
@@ -215,6 +223,20 @@ fig.addEventListener('pointermove',mira);fig.addEventListener('pointerdown',mira
 fig.addEventListener('pointerleave',()=>{sel=-1;draw()});fig.addEventListener('blur',()=>{sel=-1;draw()});
 fig.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();sel=Math.max(0,Math.min(M.length-1,sel<0?0:sel+d));draw()}});
 const ro=new ResizeObserver(draw);ro.observe(svg);
+
+// Mostra o código-fonte da própria página quando o bloco é aberto
+const cod=$('cod'),fonte=$('fonte'),copiar=$('copiar');let lido=false;
+cod.addEventListener('toggle',async()=>{
+  if(!cod.open||lido)return;
+  try{const r=await fetch(location.pathname);if(!r.ok)throw 0;fonte.textContent=await r.text();lido=true}
+  catch{fonte.textContent='Não foi possível carregar o código agora. Feche e abra este bloco para tentar de novo.'}
+});
+copiar.addEventListener('click',async()=>{
+  if(!lido)return;
+  try{await navigator.clipboard.writeText(fonte.textContent);copiar.textContent='Código copiado'}
+  catch{getSelection().selectAllChildren(fonte);copiar.textContent='Selecionado: use Ctrl + C'}
+  setTimeout(()=>copiar.textContent='Copiar código',2500);
+});
 }
 </script>
 </body>
